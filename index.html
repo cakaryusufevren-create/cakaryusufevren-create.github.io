@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>SYSTEM</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #111 0%, #000 70%);
+            color: #eaeaea;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            max-width: 850px;
+            padding: 40px 45px;
+            background: rgba(20, 20, 20, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.08);
+            animation: fadeIn 1.5s ease forwards;
+        }
+
+        h1 {
+            text-align: center;
+            letter-spacing: 3px;
+            font-size: 2.2em;
+            margin-bottom: 25px;
+            color: #7fffd4;
+            animation: glow 2.5s infinite alternate;
+        }
+
+        p {
+            font-size: 1.05em;
+            line-height: 1.75;
+            margin-bottom: 16px;
+            opacity: 0;
+            animation: textIn 0.8s ease forwards;
+        }
+
+        p:nth-child(2) { animation-delay: 0.3s; }
+        p:nth-child(3) { animation-delay: 0.6s; }
+        p:nth-child(4) { animation-delay: 0.9s; }
+        p:nth-child(5) { animation-delay: 1.2s; }
+        p:nth-child(6) { animation-delay: 1.5s; }
+
+        .highlight {
+            color: #7fffd4;
+            font-weight: 600;
+        }
+
+        .warning {
+            color: #ff8c8c;
+        }
+
+        .footer {
+            margin-top: 25px;
+            text-align: center;
+            font-style: italic;
+            opacity: 0.7;
+            animation: pulse 2.5s infinite;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes textIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 6px rgba(127, 255, 212, 0.4);
+            }
+            to {
+                text-shadow: 0 0 14px rgba(127, 255, 212, 0.9);
+            }
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 0.85; }
+            100% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>SYSTEM</h1>
+
+    <p>
+        <span class="highlight">SYSTEM</span>, 
+        <span class="highlight">11.09.2025</span> tarihinde yapılmaya başlanan, 
+        Undertale benzeri, farklı sonlara ulaşabildiğimiz açık dünyalı bir oyundur.
+    </p>
+
+    <p class="warning">
+        Oyun her ne kadar en iyi şekilde yapılmaya çalışılsa da, Minecraft’ın kendisinden
+        dolayı optimizasyon sorunları ve oyun içinde bazı hatalar olabilir.
+        (Bunları fark ettiğinizde lütfen bize bildirin.)
+    </p>
+
+    <p>
+        Oyunda kendinize göre hareket edebilmektesinizdir ve oyunda nasıl ilerlemek
+        istediğinizi tamamen <span class="highlight">siz</span> belirlersiniz.
+    </p>
+
+    <p>
+        Oyunda ayarlar gibi bazı bölümler sadece <span class="highlight">1 kere</span>
+        yapılabilmektedir. Bu yüzden lütfen ayarlarınızı dikkatli şekilde yapın.
+    </p>
+
+    <p>
+        Oyunun <span class="highlight">3 ana sonu</span> vardır.
+    </p>
+
+    <div class="footer">
+        Gerisini oyunda öğreneceksiniz…<br>
+        Bol şans.
+    </div>
+</div>
+
+</body>
+</html>
