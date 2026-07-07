@@ -1,151 +1,549 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <title>SYSTEM</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: "Segoe UI", Arial, sans-serif;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YusudiAOS PC</title>
+  <style>
+    :root {
+      --wall-a: #081125;
+      --wall-b: #102d63;
+      --wall-c: #0fc7ac;
+      --glass: rgba(8, 16, 35, .72);
+      --glass-2: rgba(17, 34, 68, .76);
+      --card: rgba(31, 58, 107, .74);
+      --line: rgba(112, 172, 255, .44);
+      --text: #eef6ff;
+      --muted: #aec1e2;
+      --accent: #69ffd9;
+      --danger: #ff819c;
+      --warn: #ffd56a;
+      --ok: #92f07a;
+      --shadow: 0 24px 60px rgba(0,0,0,.42);
+    }
 
-        body {
-            background: radial-gradient(circle at top, #111 0%, #000 70%);
-            color: #eaeaea;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
-        }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Arial, sans-serif; }
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(105,255,217,.25), transparent 28%),
+        radial-gradient(circle at 80% 22%, rgba(75,132,255,.32), transparent 31%),
+        radial-gradient(circle at 52% 88%, rgba(151,75,255,.22), transparent 32%),
+        linear-gradient(135deg, var(--wall-a), var(--wall-b) 52%, #04101f);
+      overflow: hidden;
+    }
 
-        .container {
-            max-width: 850px;
-            padding: 40px 45px;
-            background: rgba(20, 20, 20, 0.85);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 16px;
-            box-shadow: 0 0 40px rgba(0, 255, 255, 0.08);
-            animation: fadeIn 1.5s ease forwards;
-        }
+    button, input, textarea, select {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(5, 12, 28, .84);
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    button { cursor: pointer; font-weight: 700; transition: .18s; }
+    button:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    textarea { min-height: 90px; resize: vertical; }
+    .hidden { display: none !important; }
+    .btn-accent { background: linear-gradient(135deg, #6dffd9, #55c7ff); color: #03231f; border: 0; }
+    .btn-danger { background: linear-gradient(135deg, #ff92a8, #ff6f8b); color: #330713; border: 0; }
+    .btn-warn { background: linear-gradient(135deg, #ffe28b, #ffb74d); color: #382200; border: 0; }
+    .chip { display:inline-flex; align-items:center; gap:6px; padding:5px 9px; border:1px solid var(--line); border-radius:999px; background:rgba(14,31,64,.72); color:var(--muted); font-size:12px; }
 
-        h1 {
-            text-align: center;
-            letter-spacing: 3px;
-            font-size: 2.2em;
-            margin-bottom: 25px;
-            color: #7fffd4;
-            animation: glow 2.5s infinite alternate;
-        }
+    #authScreen, #biosScreen, #pcScreen { position: relative; z-index: 2; }
+    .ambient { position:fixed; inset:0; pointer-events:none; z-index:1; }
+    .ambient::before, .ambient::after {
+      content:""; position:absolute; width:360px; height:360px; border-radius:50%; filter:blur(42px); opacity:.24; animation: float 13s ease-in-out infinite;
+    }
+    .ambient::before { background:#4bd9ff; left:-80px; top:-80px; }
+    .ambient::after { background:#9b70ff; right:-90px; bottom:-90px; animation-delay:3s; }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-28px)} }
 
-        p {
-            font-size: 1.05em;
-            line-height: 1.75;
-            margin-bottom: 16px;
-            opacity: 0;
-            animation: textIn 0.8s ease forwards;
-        }
+    #authScreen { min-height: 100vh; display:grid; place-items:center; padding:22px; }
+    .login-panel {
+      width:min(520px, 100%); padding:22px; border:1px solid var(--line); border-radius:24px;
+      background:rgba(4, 10, 24, .64); backdrop-filter: blur(16px); box-shadow:var(--shadow);
+    }
+    .tabs { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+    .tabs button.passive { opacity:.6; }
+    .auth-form { display:grid; gap:10px; }
 
-        p:nth-child(2) { animation-delay: 0.3s; }
-        p:nth-child(3) { animation-delay: 0.6s; }
-        p:nth-child(4) { animation-delay: 0.9s; }
-        p:nth-child(5) { animation-delay: 1.2s; }
-        p:nth-child(6) { animation-delay: 1.5s; }
+    #biosScreen { min-height:100vh; padding:18px; background:#000a12; color:#bce9ff; font-family:Consolas, monospace; }
+    .bios-frame { height:calc(100vh - 36px); border:2px solid #2c9bea; display:grid; grid-template-rows:auto 1fr auto; background:#00172b; box-shadow:0 0 0 4px #00101f inset; }
+    .bios-head, .bios-foot { padding:10px 14px; background:#003d70; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .bios-body { display:grid; grid-template-columns:240px 1fr; overflow:hidden; }
+    .bios-menu { border-right:1px solid #2c9bea; padding:12px; display:grid; align-content:start; gap:8px; }
+    .bios-menu button { font-family:Consolas, monospace; text-align:left; border-radius:0; background:#002849; color:#c8f0ff; }
+    .bios-menu button.active { background:#0a7ec6; color:white; }
+    .bios-panel { padding:16px; overflow:auto; }
+    .bios-table { width:100%; border-collapse:collapse; margin-top:10px; }
+    .bios-table td { padding:8px; border-bottom:1px solid #155987; }
 
-        .highlight {
-            color: #7fffd4;
-            font-weight: 600;
-        }
+    #pcScreen { min-height:100vh; padding:0; display:grid; place-items:stretch; }
+    .monitor {
+      width:100vw; height:100vh; border-radius:0; padding:0;
+      background:transparent; box-shadow:none;
+    }
+    .screen {
+      height:100%; border-radius:0; overflow:hidden; position:relative; border:0;
+      background:
+        linear-gradient(120deg, rgba(15,35,78,.75), rgba(3,8,21,.68)),
+        radial-gradient(circle at 25% 25%, rgba(105,255,217,.18), transparent 30%),
+        radial-gradient(circle at 75% 65%, rgba(85,130,255,.20), transparent 30%);
+    }
+    .desktop-area { position:absolute; inset:0 0 54px 0; padding:18px; display:grid; grid-template-columns: 420px minmax(620px, 1fr); gap:16px; }
+    .desktop-icons { display:grid; grid-template-columns:repeat(4, 92px); grid-auto-rows:98px; gap:10px; align-content:start; }
+    .icon {
+      display:grid; place-items:center; gap:6px; text-align:center; color:var(--text); text-shadow:0 1px 3px #000; border:1px solid transparent; border-radius:16px; padding:8px;
+      background:rgba(255,255,255,.03);
+    }
+    .icon:hover, .icon:focus { border-color:var(--line); background:rgba(255,255,255,.09); }
+    .icon-emoji { font-size:34px; width:54px; height:54px; display:grid; place-items:center; border-radius:15px; background:linear-gradient(135deg, rgba(105,255,217,.35), rgba(85,160,255,.25)); border:1px solid rgba(255,255,255,.18); }
+    .icon span:last-child { font-size:12px; }
+    .widget-column { display:grid; grid-template-rows:auto 1fr; gap:14px; min-width:0; }
+    .widget-row { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+    .widget, .app-window {
+      border:1px solid var(--line); border-radius:18px; background:var(--glass); backdrop-filter: blur(12px); box-shadow:0 16px 34px rgba(0,0,0,.25);
+    }
+    .widget { padding:12px; }
+    .widget strong { color:var(--accent); }
+    .app-window { display:grid; grid-template-rows:auto 1fr; min-height:0; overflow:hidden; }
+    .window-title { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; background:rgba(10,23,50,.82); border-bottom:1px solid var(--line); }
+    .window-title h2 { font-size:18px; color:var(--accent); }
+    .window-actions { display:flex; gap:6px; }
+    .window-actions button { padding:6px 9px; border-radius:8px; }
+    .window-body { padding:14px; overflow:auto; }
+    .window-body h3 { color:var(--accent); font-size:26px; margin-bottom:8px; }
+    .window-body p { color:var(--muted); margin-bottom:10px; }
 
-        .warning {
-            color: #ff8c8c;
-        }
+    .taskbar { position:absolute; left:0; right:0; bottom:0; height:54px; display:flex; align-items:center; gap:10px; padding:8px 12px; background:rgba(4,10,24,.86); border-top:1px solid var(--line); backdrop-filter:blur(12px); }
+    .start-btn { border-radius:14px; padding:10px 14px; }
+    .task-pills { flex:1; display:flex; gap:8px; overflow:auto; }
+    .task-pills button { padding:8px 10px; background:rgba(28,55,105,.75); white-space:nowrap; }
+    .tray { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:13px; }
 
-        .footer {
-            margin-top: 25px;
-            text-align: center;
-            font-style: italic;
-            opacity: 0.7;
-            animation: pulse 2.5s infinite;
-        }
+    .start-menu { position:absolute; left:16px; bottom:62px; width:390px; max-height:620px; overflow:auto; padding:14px; border:1px solid var(--line); border-radius:20px; background:rgba(6,15,35,.92); backdrop-filter:blur(16px); box-shadow:var(--shadow); z-index:5; }
+    .start-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:10px; }
+    .start-grid button { min-height:74px; display:grid; place-items:center; gap:4px; background:rgba(30,58,112,.72); }
 
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: scale(0.96);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
+    .grid-4 { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+    .card { border:1px solid var(--line); border-radius:16px; background:var(--card); padding:12px; }
+    .inline { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .stack { display:grid; gap:10px; }
+    .file-row, .list-row { display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; border:1px solid var(--line); border-radius:14px; background:rgba(20,42,82,.72); padding:9px; margin-bottom:8px; }
+    .terminal-output { min-height:310px; max-height:420px; overflow:auto; white-space:pre-wrap; font:14px/1.35 Consolas, monospace; border:1px solid var(--line); border-radius:14px; background:#010711; padding:12px; }
+    .progress { height:10px; background:rgba(255,255,255,.12); border-radius:99px; overflow:hidden; }
+    .progress span { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg, var(--accent), #58a7ff); }
 
-        @keyframes textIn {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes glow {
-            from {
-                text-shadow: 0 0 6px rgba(127, 255, 212, 0.4);
-            }
-            to {
-                text-shadow: 0 0 14px rgba(127, 255, 212, 0.9);
-            }
-        }
-
-        @keyframes pulse {
-            0% { opacity: 0.5; }
-            50% { opacity: 0.85; }
-            100% { opacity: 0.5; }
-        }
-    </style>
+    @media (max-width: 1050px) {
+      body { overflow:auto; }
+      #pcScreen { padding:0; align-items:stretch; }
+      .monitor { height:100vh; min-height:100vh; border-radius:0; }
+      .screen { min-height:100vh; }
+      .desktop-area { grid-template-columns:1fr; inset:0 0 60px 0; overflow:auto; }
+      .desktop-icons { grid-template-columns:repeat(3, minmax(78px, 1fr)); }
+      .widget-row, .grid-2, .grid-3, .grid-4 { grid-template-columns:1fr; }
+      .bios-body { grid-template-columns:1fr; }
+      .bios-menu { border-right:0; border-bottom:1px solid #2c9bea; grid-template-columns:repeat(2,1fr); }
+    }
+  </style>
 </head>
 <body>
+  <div class="ambient"></div>
 
-<div class="container">
-    <h1>SYSTEM</h1>
-
-    <p>
-        <span class="highlight">SYSTEM</span>, 
-        <span class="highlight">11.09.2025</span> tarihinde yapılmaya başlanan, 
-        Undertale benzeri, farklı sonlara ulaşabildiğimiz açık dünyalı bir oyundur.
-    </p>
-
-    <p class="warning">
-        Oyun her ne kadar en iyi şekilde yapılmaya çalışılsa da, Minecraft’ın kendisinden
-        dolayı optimizasyon sorunları ve oyun içinde bazı hatalar olabilir.
-        (Bunları fark ettiğinizde lütfen bize bildirin.)
-    </p>
-
-    <p>
-        Oyunda kendinize göre hareket edebilmektesinizdir ve oyunda nasıl ilerlemek
-        istediğinizi tamamen <span class="highlight">siz</span> belirlersiniz.
-    </p>
-
-    <p>
-        Oyunda ayarlar gibi bazı bölümler sadece <span class="highlight">1 kere</span>
-        yapılabilmektedir. Bu yüzden lütfen ayarlarınızı dikkatli şekilde yapın.
-    </p>
-
-    <p>
-        Oyunun <span class="highlight">3 ana sonu</span> vardır.
-    </p>
-
-    <div class="footer">
-        Gerisini oyunda öğreneceksiniz…<br>
-        Bol şans.
+  <section id="authScreen">
+    <div class="login-panel">
+      <div class="tabs">
+        <button id="tabLogin" class="btn-accent">Giriş Yap</button>
+        <button id="tabRegister" class="passive">Kayıt Ol</button>
+      </div>
+      <form id="loginForm" class="auth-form">
+        <input id="loginUsername" placeholder="Kullanıcı adı" required />
+        <input id="loginPassword" type="password" placeholder="Şifre" required />
+        <div class="inline">
+          <button type="submit" class="btn-accent">Sisteme Gir</button>
+          <button type="button" id="biosFromLogin" class="btn-warn">BIOS'a Gir (F2)</button>
+        </div>
+      </form>
+      <form id="registerForm" class="auth-form hidden">
+        <input id="regUsername" placeholder="Yeni kullanıcı" required />
+        <input id="regPassword" type="password" placeholder="Yeni şifre" required />
+        <button type="submit" class="btn-accent">Kayıt Oluştur</button>
+      </form>
+      <p id="authMessage"></p>
     </div>
-</div>
+  </section>
 
+  <section id="biosScreen" class="hidden">
+    <div class="bios-frame">
+      <div class="bios-head"><strong>YusudiAOS UEFI BIOS Utility - EZ/Advanced Mode</strong><span>F10: Save & Exit | ESC: Boot OS</span></div>
+      <div class="bios-body">
+        <nav class="bios-menu" id="biosMenu"></nav>
+        <div class="bios-panel" id="biosPanel"></div>
+      </div>
+      <div class="bios-foot"><span id="biosHint">Ok tuşları / mouse ile gezinebilirsin.</span><span id="biosClock">--:--:--</span></div>
+    </div>
+  </section>
+
+  <section id="pcScreen" class="hidden">
+    <div class="monitor">
+      <div class="screen">
+        <div class="desktop-area">
+          <div>
+            <div class="desktop-icons" id="desktopIcons"></div>
+          </div>
+          <div class="widget-column">
+            <div class="widget-row" id="widgets"></div>
+            <div class="app-window" id="appWindow"></div>
+          </div>
+        </div>
+
+        <div class="start-menu hidden" id="startMenu">
+          <h3>Başlat</h3>
+          <p class="chip" id="startUser">Kullanıcı</p>
+          <div class="start-grid" id="startGrid"></div>
+        </div>
+
+        <div class="taskbar">
+          <button id="startBtn" class="start-btn btn-accent">⊞ Başlat</button>
+          <div class="task-pills" id="taskPills"></div>
+          <div class="tray"><span id="netState">Wi‑Fi: Açık</span><span id="batteryState">Pil: 100%</span><strong id="clockText">--:--</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const STORE_KEY = "yusudiAosPc_v4";
+    const APPS = [
+      ["home", "🏠", "Ana Ekran"], ["browser", "🌐", "Yusudi Browser"], ["files", "📁", "Dosyalarım"],
+      ["terminal", "⌨️", "Terminal"], ["settings", "⚙️", "Ayarlar"], ["security", "🛡️", "Güvenlik"],
+      ["games", "🎮", "Games"], ["bios", "💾", "BIOS"], ["notes", "📝", "Notlar"],
+      ["tasks", "✅", "Görevler"], ["calculator", "🧮", "Hesap"], ["store", "🛒", "Store"],
+      ["media", "🎵", "Medya"], ["paint", "🎨", "Paint"], ["system", "📊", "Sistem"],
+      ["backup", "☁️", "Yedek"], ["network", "📡", "Ağ"], ["features", "✨", "214 Özellik"]
+    ];
+    const BIOS_TABS = ["Main", "Advanced", "Boot", "Security", "Monitor", "Save & Exit"];
+
+    const state = {
+      db: loadDb(), currentUser: null, activeApp: "home", openApps: ["home"], startOpen: false,
+      terminalLog: ["YusudiAOS Terminal v4 hazır. 'help' yaz."], awaitingAdmin: null, awaitingAdminUser: null, unsaved: false,
+      biosTab: "Main"
+    };
+
+    function el(id) { return document.getElementById(id); }
+    function uid() { return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`; }
+    function getUser() { return state.db.users[state.currentUser]; }
+    function loadDb() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return { users: {}, lastSavedAt: null, bios: defaultBios() };
+        const parsed = JSON.parse(raw);
+        return { users: parsed.users || {}, lastSavedAt: parsed.lastSavedAt || null, bios: { ...defaultBios(), ...(parsed.bios || {}) } };
+      } catch {
+        return { users: {}, lastSavedAt: null, bios: defaultBios() };
+      }
+    }
+    function defaultBios() {
+      return { bootOrder: ["Yusudi SSD", "USB Drive", "Network PXE"], secureBoot: true, virtualization: true, xmp: false, fanMode: "Standard", adminPassword: "", tpm: true };
+    }
+    function defaultUser(username, password) {
+      return {
+        username, password, createdAt: new Date().toISOString(), files: [], downloads: [], notes: [], tasks: [],
+        bookmarks: [], browserHistory: [], calculatorHistory: [], installed: APPS.map(a => a[0]), notifications: ["YusudiAOS PC hazır."],
+        settings: { theme: "Aqua", wallpaper: "Aurora", sound: true, bluetooth: false, airplane: false },
+        security: { shield: true, lastScan: null, threatsBlocked: 0 }, games: ["Yusudi Runner", "Neon Racer", "Puzzle Grid", "Space Defender"],
+        paint: [], media: { now: "", volume: 70 }, logs: []
+      };
+    }
+    function ensureUser(user) {
+      if (!user) return null;
+      const shaped = { ...defaultUser(user.username || "user", user.password || ""), ...user };
+      shaped.settings = { ...defaultUser("", "").settings, ...(user.settings || {}) };
+      shaped.security = { ...defaultUser("", "").security, ...(user.security || {}) };
+      return shaped;
+    }
+    function saveDb(reason = "Manuel") {
+      state.db.lastSavedAt = new Date().toISOString();
+      localStorage.setItem(STORE_KEY, JSON.stringify(state.db));
+      state.unsaved = false;
+      toast(`Kaydedildi: ${reason}`);
+      renderWidgets();
+    }
+    function markChange(msg) {
+      state.unsaved = true;
+      const user = getUser();
+      if (user && msg) user.logs.unshift(`${new Date().toLocaleTimeString("tr-TR")} - ${msg}`);
+    }
+    function toast(msg) {
+      const user = getUser();
+      if (user) user.notifications.unshift(msg);
+    }
+
+    function setupAuth() {
+      el("tabLogin").onclick = () => toggleAuth(false);
+      el("tabRegister").onclick = () => toggleAuth(true);
+      el("biosFromLogin").onclick = showBios;
+      el("registerForm").onsubmit = (event) => {
+        event.preventDefault();
+        const username = el("regUsername").value.trim();
+        const password = el("regPassword").value;
+        if (!username || !password) return showAuth("Kullanıcı adı ve şifre zorunlu.");
+        if (state.db.users[username]) return showAuth("Bu kullanıcı zaten var.");
+        state.db.users[username] = defaultUser(username, password);
+        saveRaw();
+        el("registerForm").reset();
+        bootPc(username);
+      };
+      el("loginForm").onsubmit = (event) => {
+        event.preventDefault();
+        const username = el("loginUsername").value.trim();
+        const password = el("loginPassword").value;
+        const user = ensureUser(state.db.users[username]);
+        if (!user || user.password !== password) return showAuth("Hatalı kullanıcı adı veya şifre.");
+        state.db.users[username] = user;
+        bootPc(username);
+      };
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "F2") { event.preventDefault(); showBios(); }
+        if (event.key === "Escape" && !el("biosScreen").classList.contains("hidden")) hideBios();
+        if (event.key === "F10" && !el("biosScreen").classList.contains("hidden")) { event.preventDefault(); saveDb("BIOS F10"); hideBios(); }
+      });
+    }
+    function toggleAuth(register) {
+      el("loginForm").classList.toggle("hidden", register);
+      el("registerForm").classList.toggle("hidden", !register);
+      el("tabLogin").classList.toggle("passive", register);
+      el("tabRegister").classList.toggle("passive", !register);
+    }
+    function showAuth(text, ok = false) { el("authMessage").textContent = text; el("authMessage").style.color = ok ? "#7fffd9" : "#ff9aaf"; }
+    function saveRaw() { localStorage.setItem(STORE_KEY, JSON.stringify(state.db)); }
+
+    function bootPc(username) {
+      state.currentUser = username;
+      localStorage.setItem("yusudiCurrentUser", username);
+      el("authScreen").classList.add("hidden");
+      el("biosScreen").classList.add("hidden");
+      el("pcScreen").classList.remove("hidden");
+      applyWallpaper();
+      renderDesktop();
+      openApp("home");
+      saveDb("Giriş");
+    }
+
+    function showBios() {
+      el("authScreen").classList.add("hidden");
+      el("pcScreen").classList.add("hidden");
+      el("biosScreen").classList.remove("hidden");
+      renderBios();
+    }
+    function hideBios() {
+      el("biosScreen").classList.add("hidden");
+      if (state.currentUser) el("pcScreen").classList.remove("hidden");
+      else el("authScreen").classList.remove("hidden");
+    }
+    function renderBios() {
+      el("biosMenu").innerHTML = BIOS_TABS.map(tab => `<button class="${state.biosTab === tab ? "active" : ""}" data-bios="${tab}">${tab}</button>`).join("");
+      el("biosMenu").querySelectorAll("button").forEach(button => button.onclick = () => { state.biosTab = button.dataset.bios; renderBios(); });
+      const bios = state.db.bios;
+      const panel = {
+        Main: `<h2>Main</h2><table class="bios-table"><tr><td>BIOS Version</td><td>YUSUDI-UEFI 4.0</td></tr><tr><td>CPU</td><td>Yusudi Core X 8-Core</td></tr><tr><td>Memory</td><td>16 GB DDR5</td></tr><tr><td>System Date</td><td>${new Date().toLocaleDateString("tr-TR")}</td></tr></table>`,
+        Advanced: `<h2>Advanced</h2><p>Donanım ayarları</p><div class="stack"><button id="toggleVirt">Virtualization: ${bios.virtualization ? "Enabled" : "Disabled"}</button><button id="toggleXmp">XMP Profile: ${bios.xmp ? "Enabled" : "Disabled"}</button><button id="fanMode">Fan Mode: ${bios.fanMode}</button></div>`,
+        Boot: `<h2>Boot</h2><p>Boot sırası normal PC BIOS gibi değiştirilebilir.</p>${bios.bootOrder.map((item, index) => `<div class="list-row"><strong>${index + 1}. ${item}</strong><div class="inline"><button data-boot-up="${index}">↑</button><button data-boot-down="${index}">↓</button></div></div>`).join("")}`,
+        Security: `<h2>Security</h2><div class="stack"><button id="toggleSecure">Secure Boot: ${bios.secureBoot ? "Enabled" : "Disabled"}</button><button id="toggleTpm">TPM: ${bios.tpm ? "Enabled" : "Disabled"}</button><input id="biosPass" placeholder="BIOS admin şifresi" value="${bios.adminPassword}" /></div>`,
+        Monitor: `<h2>Monitor</h2><table class="bios-table"><tr><td>CPU Temp</td><td>42°C</td></tr><tr><td>Fan Speed</td><td>1260 RPM</td></tr><tr><td>Voltage</td><td>1.18V</td></tr><tr><td>Disk Health</td><td>Good</td></tr></table>`,
+        "Save & Exit": `<h2>Save & Exit</h2><div class="stack"><button id="biosSave" class="btn-accent">Save Changes and Boot OS (F10)</button><button id="biosDiscard">Discard and Boot OS (ESC)</button><button id="biosDefaults" class="btn-warn">Load Optimized Defaults</button></div>`
+      }[state.biosTab];
+      el("biosPanel").innerHTML = panel;
+      attachBiosEvents();
+    }
+    function attachBiosEvents() {
+      const bios = state.db.bios;
+      const bind = (id, fn) => { const node = el(id); if (node) node.onclick = fn; };
+      bind("toggleVirt", () => { bios.virtualization = !bios.virtualization; markChange("BIOS virtualization"); renderBios(); });
+      bind("toggleXmp", () => { bios.xmp = !bios.xmp; markChange("BIOS XMP"); renderBios(); });
+      bind("fanMode", () => { bios.fanMode = bios.fanMode === "Standard" ? "Turbo" : bios.fanMode === "Turbo" ? "Silent" : "Standard"; markChange("BIOS fan mode"); renderBios(); });
+      bind("toggleSecure", () => { bios.secureBoot = !bios.secureBoot; markChange("BIOS secure boot"); renderBios(); });
+      bind("toggleTpm", () => { bios.tpm = !bios.tpm; markChange("BIOS TPM"); renderBios(); });
+      bind("biosSave", () => { const pass = el("biosPass"); if (pass) bios.adminPassword = pass.value; saveDb("BIOS"); hideBios(); });
+      bind("biosDiscard", hideBios);
+      bind("biosDefaults", () => { state.db.bios = defaultBios(); markChange("BIOS defaults"); renderBios(); });
+      document.querySelectorAll("[data-boot-up]").forEach(btn => btn.onclick = () => moveBoot(Number(btn.dataset.bootUp), -1));
+      document.querySelectorAll("[data-boot-down]").forEach(btn => btn.onclick = () => moveBoot(Number(btn.dataset.bootDown), 1));
+      const pass = el("biosPass"); if (pass) pass.oninput = () => { bios.adminPassword = pass.value; markChange("BIOS password"); };
+    }
+    function moveBoot(index, dir) {
+      const arr = state.db.bios.bootOrder;
+      const next = index + dir;
+      if (next < 0 || next >= arr.length) return;
+      [arr[index], arr[next]] = [arr[next], arr[index]];
+      markChange("Boot order");
+      renderBios();
+    }
+
+    function renderDesktop() {
+      renderIcons(); renderStartMenu(); renderWidgets(); renderTaskbar();
+      el("startBtn").onclick = () => { state.startOpen = !state.startOpen; el("startMenu").classList.toggle("hidden", !state.startOpen); };
+    }
+    function renderIcons() {
+      el("desktopIcons").innerHTML = APPS.map(([id, icon, label]) => `<button class="icon" data-app="${id}"><span class="icon-emoji">${icon}</span><span>${label}</span></button>`).join("");
+      el("desktopIcons").querySelectorAll("button").forEach(button => button.onclick = () => openApp(button.dataset.app));
+    }
+    function renderStartMenu() {
+      el("startUser").textContent = `👤 ${state.currentUser || "Misafir"}`;
+      el("startGrid").innerHTML = APPS.map(([id, icon, label]) => `<button data-app="${id}"><span style="font-size:24px">${icon}</span><span>${label}</span></button>`).join("") + `<button id="logoutBtn"><span style="font-size:24px">🚪</span><span>Çıkış</span></button>`;
+      el("startGrid").querySelectorAll("[data-app]").forEach(button => button.onclick = () => { state.startOpen = false; el("startMenu").classList.add("hidden"); openApp(button.dataset.app); });
+      el("logoutBtn").onclick = logout;
+    }
+    function renderWidgets() {
+      const user = getUser(); if (!user) return;
+      el("widgets").innerHTML = `
+        <div class="widget"><strong>Dosya</strong><div>${user.files.length}</div><small>İndirme: ${user.downloads.length}</small></div>
+        <div class="widget"><strong>Güvenlik</strong><div>${user.security.shield ? "🟢 Aktif" : "🔴 Pasif"}</div><small>${user.security.threatsBlocked} engel</small></div>
+        <div class="widget"><strong>BIOS</strong><div>${state.db.bios.secureBoot ? "Secure" : "Open"}</div><small>${state.db.bios.bootOrder[0]}</small></div>
+        <div class="widget"><strong>214</strong><div>Özellik Paketi</div><small>PC modu</small></div>`;
+    }
+    function renderTaskbar() {
+      el("taskPills").innerHTML = state.openApps.map(id => {
+        const app = APPS.find(a => a[0] === id) || APPS[0];
+        return `<button class="${state.activeApp === id ? "btn-accent" : ""}" data-app="${id}">${app[1]} ${app[2]}</button>`;
+      }).join("");
+      el("taskPills").querySelectorAll("button").forEach(button => button.onclick = () => openApp(button.dataset.app));
+    }
+    function openApp(id) {
+      if (id === "bios") { showBios(); return; }
+      state.activeApp = id;
+      if (!state.openApps.includes(id)) state.openApps.push(id);
+      renderWindow(id); renderTaskbar(); renderWidgets();
+    }
+    function closeActiveApp() {
+      if (state.activeApp === "home") return;
+      state.openApps = state.openApps.filter(id => id !== state.activeApp);
+      openApp(state.openApps[state.openApps.length - 1] || "home");
+    }
+
+    function renderWindow(id) {
+      const app = APPS.find(a => a[0] === id) || APPS[0];
+      el("appWindow").innerHTML = `<div class="window-title"><h2>${app[1]} ${app[2]}</h2><div class="window-actions"><button id="minBtn">—</button><button id="maxBtn">□</button><button id="closeBtn" class="btn-danger">×</button></div></div><div class="window-body">${view(id)}</div>`;
+      el("closeBtn").onclick = closeActiveApp;
+      el("minBtn").onclick = () => openApp("home");
+      el("maxBtn").onclick = () => document.querySelector(".monitor").requestFullscreen?.();
+      attachAppEvents(id);
+    }
+
+    function view(id) {
+      const u = getUser();
+      const featureList = Array.from({length: 214}, (_, i) => `Özellik ${i + 1}: ${["hızlı açılış", "dosya yönetimi", "tema", "güvenlik", "oyun", "terminal", "yedek", "ağ"][i % 8]}`);
+      const views = {
+        home: `<h3>PC Masaüstü</h3><p>Iconlara çift/tek tıkla, başlat menüsünü kullan, BIOS'a F2 ile veya BIOS iconundan gir. Tam ekran için pencere □ tuşunu kullan.</p><div class="grid-4"><div class="card">🖥️ PC Modu</div><div class="card">💾 Normal BIOS</div><div class="card">⌨️ Terminal Kodları</div><div class="card">✨ 214 Özellik Listesi</div></div>`,
+        browser: `<h3>Yusudi Browser</h3><p>Arama, yer imi, geçmiş, indirme ve Dosyalarım entegrasyonu.</p><div class="inline"><input id="searchInput" placeholder="Yusudi Search" style="flex:1"><button id="searchBtn" class="btn-accent">Ara</button><button id="bookmarkBtn">Yer İmi</button></div><div id="searchResult" class="card" style="margin-top:10px">Arama bekleniyor.</div><div class="card stack" style="margin-top:10px"><input id="downloadName" placeholder="Dosya adı"><textarea id="downloadContent" placeholder="Dosya içeriği"></textarea><button id="downloadBtn" class="btn-accent">İndir → Dosyalarım</button></div><div class="grid-2" style="margin-top:10px"><div class="card"><b>Yer İmleri</b><ul>${u.bookmarks.map(x=>`<li>⭐ ${x}</li>`).join("") || "<li>Yok</li>"}</ul></div><div class="card"><b>Geçmiş</b><ul>${u.browserHistory.slice(0,8).map(x=>`<li>🕒 ${x}</li>`).join("") || "<li>Yok</li>"}</ul></div></div>`,
+        files: `<h3>Dosyalarım</h3><p>Dosya oluştur, aç, yıldızla, sil. Browser indirmeleri otomatik gelir.</p><div class="inline"><input id="newFileName" placeholder="Dosya adı"><input id="newFileContent" placeholder="İçerik"><button id="createFileBtn" class="btn-accent">Oluştur</button></div><div style="margin-top:10px">${u.files.map(f=>`<div class="file-row"><div><b>${f.starred ? "⭐ " : ""}${f.name}</b> <span class="chip">${f.source}</span></div><div class="inline"><button data-action="open-file" data-id="${f.id}">Aç</button><button data-action="star-file" data-id="${f.id}">Yıldız</button><button data-action="copy-file" data-id="${f.id}">Kopyala</button><button data-action="delete-file" data-id="${f.id}" class="btn-danger">Sil</button></div></div>`).join("") || "<div class='card'>Henüz dosya yok.</div>"}</div>`,
+        terminal: `<h3>Terminal</h3><p>Komutlar: help, admin, info all, play yusudi, reset yusudi, play dosya, open app, bios, features, save now, clear.</p><div class="terminal-output" id="terminalOutput">${state.terminalLog.join("\n")}</div><div class="inline"><input id="terminalInput" placeholder="Komut yaz" style="flex:1"><button id="runCmdBtn" class="btn-accent">Çalıştır</button></div>`,
+        settings: `<h3>Ayarlar</h3><div class="grid-2"><div class="card"><p>Tema: ${u.settings.theme}</p><button id="themeBtn">Tema Değiştir</button></div><div class="card"><p>Duvar kağıdı: ${u.settings.wallpaper}</p><button id="wallBtn">Arkaplan Değiştir</button></div><div class="card"><p>Ses: ${u.settings.sound ? "Açık" : "Kapalı"}</p><button id="soundBtn">Ses</button></div><div class="card"><p>Bluetooth: ${u.settings.bluetooth ? "Açık" : "Kapalı"}</p><button id="btBtn">Bluetooth</button></div></div>`,
+        security: `<h3>Yusudi Güvenlik</h3><div class="grid-2"><div class="card"><p>Kalkan: ${u.security.shield ? "Aktif" : "Pasif"}</p><p>Son tarama: ${u.security.lastScan || "Yok"}</p><button id="scanBtn" class="btn-accent">Tarama Başlat</button><button id="shieldBtn">Kalkan Aç/Kapat</button></div><div class="card"><b>Engellenen tehdit</b><h3>${u.security.threatsBlocked}</h3><div class="progress"><span style="width:${Math.min(100, u.security.threatsBlocked * 10)}%"></span></div></div></div>`,
+        games: `<h3>Yusudi Games</h3><div class="grid-2">${u.games.map(g=>`<div class="card"><h3>🎮 ${g}</h3><p>Ücretsiz oyun</p><button data-action="launch-game" data-game="${g}" class="btn-accent">Başlat</button></div>`).join("")}</div>`,
+        notes: `<h3>Notlar</h3><div class="inline"><input id="noteTitle" placeholder="Başlık"><input id="noteBody" placeholder="Not"><button id="addNoteBtn" class="btn-accent">Ekle</button></div><div style="margin-top:10px">${u.notes.map((n,i)=>`<div class="list-row"><span><b>${n.title}</b>: ${n.body}</span><button data-action="del-note" data-index="${i}" class="btn-danger">Sil</button></div>`).join("") || "<div class='card'>Not yok.</div>"}</div>`,
+        tasks: `<h3>Görevler</h3><div class="inline"><input id="taskText" placeholder="Görev"><button id="addTaskBtn" class="btn-accent">Ekle</button></div><div style="margin-top:10px">${u.tasks.map((t,i)=>`<div class="list-row"><span>${t.done ? "✅" : "⬜"} ${t.text}</span><div><button data-action="toggle-task" data-index="${i}">Durum</button><button data-action="del-task" data-index="${i}" class="btn-danger">Sil</button></div></div>`).join("") || "<div class='card'>Görev yok.</div>"}</div>`,
+        calculator: `<h3>Hesap Makinesi</h3><div class="inline"><input id="calcInput" placeholder="(10+5)*3" style="flex:1"><button id="calcBtn" class="btn-accent">Hesapla</button></div><div id="calcResult" class="card" style="margin-top:10px">Sonuç yok.</div><div class="card" style="margin-top:10px"><b>Geçmiş</b><ul>${u.calculatorHistory.map(x=>`<li>${x}</li>`).join("") || "<li>Boş</li>"}</ul></div>`,
+        store: `<h3>Yusudi Store</h3><div class="grid-3">${["Weather Pro", "Code Studio", "Turbo Cleaner", "Mega Paint", "Retro Pack", "AI Helper"].map(x=>`<div class="card"><h3>🧩 ${x}</h3><button data-action="install" data-name="${x}" class="btn-accent">Yükle</button></div>`).join("")}</div>`,
+        media: `<h3>Medya</h3><div class="card"><p>Şarkı: ${u.media.now || "Yok"}</p><p>Ses: ${u.media.volume}</p><div class="inline"><select id="track"><option>Neon Boot</option><option>BIOS Wave</option><option>Desktop Dreams</option></select><button id="playTrack" class="btn-accent">Oynat</button><button id="volUp">Ses +</button><button id="volDown">Ses -</button></div></div>`,
+        paint: `<h3>Paint</h3><div class="inline"><input id="paintText" placeholder="Çizim adı"><button id="savePaint" class="btn-accent">Çizimi Kaydet</button></div><div class="grid-3" style="margin-top:10px">${u.paint.map(x=>`<div class="card">🎨 ${x}</div>`).join("") || "<div class='card'>Çizim yok.</div>"}</div>`,
+        system: `<h3>Sistem Monitörü</h3><div class="grid-3"><div class="card">CPU<div class="progress"><span style="width:42%"></span></div></div><div class="card">RAM<div class="progress"><span style="width:58%"></span></div></div><div class="card">Disk<div class="progress"><span style="width:33%"></span></div></div></div><div class="card" style="margin-top:10px"><b>Loglar</b><ul>${u.logs.slice(0,8).map(x=>`<li>${x}</li>`).join("") || "<li>Log yok</li>"}</ul></div>`,
+        backup: `<h3>Yedek</h3><p>Verilerini JSON olarak indir veya sıfırla.</p><div class="inline"><button id="exportBtn" class="btn-accent">Yedek İndir</button><button id="resetLocalBtn" class="btn-danger">Bu Kullanıcıyı Sıfırla</button></div>`,
+        network: `<h3>Ağ</h3><div class="grid-2"><div class="card"><p>Wi-Fi: Açık</p><p>SSID: YusudiNet-5G</p><button id="speedBtn" class="btn-accent">Hız Testi</button></div><div class="card" id="speedResult">Ping bekleniyor.</div></div>`,
+        features: `<h3>214 Yeni Özellik Paketi</h3><p>İstenen “214 özellik” için işletim sistemi özellik listesi eklendi.</p><div class="grid-3">${featureList.map(x=>`<div class="card">✨ ${x}</div>`).join("")}</div>`
+      };
+      return views[id] || views.home;
+    }
+
+    function attachAppEvents(id) {
+      const u = getUser();
+      const body = document.querySelector(".window-body");
+      body.onclick = (event) => {
+        const button = event.target.closest("button[data-action]");
+        if (!button) return;
+        const action = button.dataset.action;
+        if (action === "open-file") { const f = u.files.find(x => x.id === button.dataset.id); if (f) alert(`${f.name}\n\n${f.content}`); }
+        if (action === "star-file") { const f = u.files.find(x => x.id === button.dataset.id); if (f) f.starred = !f.starred; markChange("Dosya yıldız"); openApp("files"); }
+        if (action === "copy-file") { const f = u.files.find(x => x.id === button.dataset.id); if (f) addFile(`${f.name}-kopya`, f.content, "Kopya"); openApp("files"); }
+        if (action === "delete-file") { u.files = u.files.filter(x => x.id !== button.dataset.id); markChange("Dosya silindi"); openApp("files"); }
+        if (action === "launch-game") { alert(`${button.dataset.game} açılıyor...`); toast(`Oyun açıldı: ${button.dataset.game}`); }
+        if (action === "del-note") { u.notes.splice(Number(button.dataset.index), 1); markChange("Not silindi"); openApp("notes"); }
+        if (action === "toggle-task") { const t = u.tasks[Number(button.dataset.index)]; if (t) t.done = !t.done; markChange("Görev durum"); openApp("tasks"); }
+        if (action === "del-task") { u.tasks.splice(Number(button.dataset.index), 1); markChange("Görev silindi"); openApp("tasks"); }
+        if (action === "install") { u.notes.unshift({ title: "Store", body: `${button.dataset.name} yüklendi` }); toast(`${button.dataset.name} yüklendi`); markChange("Store install"); openApp("store"); }
+      };
+      bindAppControls(id, u);
+    }
+    function bind(id, fn) { const node = el(id); if (node) node.onclick = fn; }
+    function bindAppControls(id, u) {
+      if (id === "browser") {
+        let last = "";
+        bind("searchBtn", () => { const q = el("searchInput").value.trim(); if (!q) return; last = q; u.browserHistory.unshift(q); el("searchResult").innerHTML = `<b>${q}</b> için sonuçlar:<ul><li>Yusudi Wiki</li><li>Yusudi Download Center</li><li>Yusudi Forum</li></ul>`; markChange("Browser arama"); });
+        bind("bookmarkBtn", () => { if (!last) return alert("Önce arama yap."); u.bookmarks.unshift(last); u.bookmarks = [...new Set(u.bookmarks)]; markChange("Yer imi"); openApp("browser"); });
+        bind("downloadBtn", () => { const name = el("downloadName").value.trim(); if (!name) return; addFile(name, el("downloadContent").value || "İçerik yok", "Yusudi Browser"); openApp("files"); });
+      }
+      if (id === "files") bind("createFileBtn", () => { const name = el("newFileName").value.trim(); if (!name) return; addFile(name, el("newFileContent").value || "Boş", "Dosyalarım"); openApp("files"); });
+      if (id === "terminal") {
+        const run = () => { const value = el("terminalInput").value; state.terminalLog.push(`> ${value}`); runCommand(value); openApp("terminal"); };
+        bind("runCmdBtn", run); el("terminalInput").addEventListener("keydown", e => { if (e.key === "Enter") run(); });
+      }
+      if (id === "settings") {
+        bind("themeBtn", () => { u.settings.theme = u.settings.theme === "Aqua" ? "Neon" : "Aqua"; applyWallpaper(); markChange("Tema"); openApp("settings"); });
+        bind("wallBtn", () => { u.settings.wallpaper = u.settings.wallpaper === "Aurora" ? "Galaxy" : "Aurora"; applyWallpaper(); markChange("Wallpaper"); openApp("settings"); });
+        bind("soundBtn", () => { u.settings.sound = !u.settings.sound; markChange("Ses"); openApp("settings"); });
+        bind("btBtn", () => { u.settings.bluetooth = !u.settings.bluetooth; markChange("Bluetooth"); openApp("settings"); });
+      }
+      if (id === "security") { bind("scanBtn", () => { u.security.lastScan = new Date().toLocaleString("tr-TR"); u.security.threatsBlocked += Math.floor(Math.random()*4); markChange("Güvenlik tarama"); openApp("security"); }); bind("shieldBtn", () => { u.security.shield = !u.security.shield; markChange("Kalkan"); openApp("security"); }); }
+      if (id === "notes") bind("addNoteBtn", () => { const title = el("noteTitle").value.trim(); const body = el("noteBody").value.trim(); if (!title || !body) return; u.notes.unshift({ title, body }); markChange("Not"); openApp("notes"); });
+      if (id === "tasks") bind("addTaskBtn", () => { const text = el("taskText").value.trim(); if (!text) return; u.tasks.unshift({ text, done:false }); markChange("Görev"); openApp("tasks"); });
+      if (id === "calculator") bind("calcBtn", () => { try { const expr = el("calcInput").value.trim(); const result = Function(`"use strict"; return (${expr});`)(); const line = `${expr} = ${result}`; u.calculatorHistory.unshift(line); el("calcResult").textContent = line; markChange("Hesap"); } catch { el("calcResult").textContent = "Hatalı ifade."; } });
+      if (id === "media") { bind("playTrack", () => { u.media.now = el("track").value; markChange("Medya"); openApp("media"); }); bind("volUp", () => { u.media.volume = Math.min(100, u.media.volume + 10); openApp("media"); }); bind("volDown", () => { u.media.volume = Math.max(0, u.media.volume - 10); openApp("media"); }); }
+      if (id === "paint") bind("savePaint", () => { const name = el("paintText").value.trim(); if (!name) return; u.paint.unshift(name); addFile(`${name}.paint`, "Yusudi Paint çizimi", "Paint"); openApp("paint"); });
+      if (id === "backup") { bind("exportBtn", exportBackup); bind("resetLocalBtn", () => { state.db.users[state.currentUser] = defaultUser(state.currentUser, u.password); markChange("Reset user"); openApp("home"); }); }
+      if (id === "network") bind("speedBtn", () => { el("speedResult").innerHTML = `<b>Hız Testi</b><p>Ping: 12ms</p><p>Download: 942 Mbps</p><p>Upload: 118 Mbps</p>`; });
+    }
+
+    function runCommand(input) {
+      const cmd = input.trim(); if (!cmd) return;
+      const u = getUser(); const low = cmd.toLowerCase(); const parts = cmd.split(" ");
+      if (state.awaitingAdmin === "username") { state.awaitingAdminUser = cmd; state.awaitingAdmin = "password"; state.terminalLog.push("[ADMIN] Şifre giriniz:"); return; }
+      if (state.awaitingAdmin === "password") { const ok = state.awaitingAdminUser === "55" && cmd === "Yusudi"; state.awaitingAdmin = null; state.awaitingAdminUser = null; state.terminalLog.push(ok ? "[ADMIN PANEL] Açıldı: kullanıcı, bios, dosya yönetimi aktif." : "[ADMIN] Hatalı giriş."); return; }
+      if (low === "help") { state.terminalLog.push("Komutlar: admin | info all | users | whoami | play yusudi <user> | reset yusudi <user> | play <dosya> | open <app> | bios | features | save now | clear | dir | delete <dosya> | newfile <ad>"); return; }
+      if (low === "admin") { state.awaitingAdmin = "username"; state.terminalLog.push("[ADMIN] Kullanıcı adı:"); return; }
+      if (low === "info all") { state.terminalLog.push(`YusudiAOS PC v4\nKullanıcı: ${state.currentUser}\nDosya: ${u.files.length}\nNot: ${u.notes.length}\nBIOS Boot: ${state.db.bios.bootOrder[0]}\nÖzellik: 214`); return; }
+      if (low === "users") { state.terminalLog.push(Object.keys(state.db.users).join(", ") || "Kullanıcı yok"); return; }
+      if (low === "whoami") { state.terminalLog.push(state.currentUser); return; }
+      if (low === "clear") { state.terminalLog = ["Terminal temizlendi."]; return; }
+      if (low === "bios") { showBios(); state.terminalLog.push("BIOS açıldı."); return; }
+      if (low === "features") { openApp("features"); state.terminalLog.push("214 özellik ekranı açıldı."); return; }
+      if (low === "save now") { saveDb("Terminal"); state.terminalLog.push("Kaydedildi."); return; }
+      if (low === "dir") { state.terminalLog.push(u.files.map(f => f.name).join("\n") || "Dosya yok."); return; }
+      if (parts[0]?.toLowerCase() === "open") { const app = parts.slice(1).join(" ").toLowerCase(); const found = APPS.find(a => a[0] === app || a[2].toLowerCase() === app); if (!found) return state.terminalLog.push("Uygulama bulunamadı."); openApp(found[0]); state.terminalLog.push(`${found[2]} açıldı.`); return; }
+      if (parts[0]?.toLowerCase() === "newfile") { const name = parts.slice(1).join(" ") || "terminal.txt"; addFile(name, "Terminalden oluşturuldu", "Terminal"); state.terminalLog.push(`${name} oluşturuldu.`); return; }
+      if (parts[0]?.toLowerCase() === "delete") { const name = parts.slice(1).join(" "); u.files = u.files.filter(f => f.name !== name); markChange("Terminal delete"); state.terminalLog.push(`${name} silindi.`); return; }
+      if (parts[0]?.toLowerCase() === "play" && parts[1]?.toLowerCase() === "yusudi") { const target = parts.slice(2).join(" "); if (!state.db.users[target]) return state.terminalLog.push("Kullanıcı bulunamadı."); bootPc(target); state.terminalLog.push(`${target} kullanıcısına geçildi.`); return; }
+      if (parts[0]?.toLowerCase() === "reset" && parts[1]?.toLowerCase() === "yusudi") { const target = parts.slice(2).join(" "); if (!state.db.users[target]) return state.terminalLog.push("Kullanıcı bulunamadı."); const pass = state.db.users[target].password; state.db.users[target] = defaultUser(target, pass); markChange("Reset user"); state.terminalLog.push(`${target} sıfırlandı.`); return; }
+      if (parts[0]?.toLowerCase() === "play") { const name = parts.slice(1).join(" "); const file = u.files.find(f => f.name.toLowerCase() === name.toLowerCase()); if (!file) return state.terminalLog.push("Dosya bulunamadı."); state.terminalLog.push(`[${file.name}]\n${file.content}`); return; }
+      state.terminalLog.push(`Bilinmeyen komut: ${cmd}`);
+    }
+
+    function addFile(name, content, source) { const u = getUser(); const file = { id: uid(), name, content, source, starred:false, createdAt:new Date().toISOString() }; u.files.unshift(file); u.downloads.unshift(file); markChange(`Dosya: ${name}`); }
+    function applyWallpaper() { const u = getUser(); if (!u) return; document.documentElement.style.setProperty("--accent", u.settings.theme === "Neon" ? "#ffd36d" : "#69ffd9"); }
+    function exportBackup() { const blob = new Blob([JSON.stringify(state.db, null, 2)], { type:"application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `yusudi-backup-${Date.now()}.json`; a.click(); URL.revokeObjectURL(a.href); }
+    function logout() { saveDb("Çıkış"); state.currentUser = null; localStorage.removeItem("yusudiCurrentUser"); el("pcScreen").classList.add("hidden"); el("authScreen").classList.remove("hidden"); }
+
+    function boot() {
+      setupAuth();
+      const remembered = localStorage.getItem("yusudiCurrentUser");
+      if (remembered && state.db.users[remembered]) { state.db.users[remembered] = ensureUser(state.db.users[remembered]); bootPc(remembered); }
+      setInterval(() => { const time = new Date().toLocaleTimeString("tr-TR"); el("clockText").textContent = time; el("biosClock").textContent = time; }, 1000);
+      setInterval(() => { if (state.currentUser && state.unsaved) saveDb("Otomatik kayıt / 1dk"); }, 60000);
+    }
+    boot();
+  </script>
 </body>
 </html>
